@@ -55,7 +55,7 @@ jobs:
           out=$(python -m unittest discover -s tests -p "test_*.py" 2>&1) || { echo "$out"; exit 1; }
           out=$(printf '%s\n' "$out" | tr -d '\r')
           echo "$out" | tail -3
-          echo "$out" | grep -qx "Ran 301 tests in [0-9.]*s" || { echo "::error::discovery did not run 301 tests"; exit 1; }
+          grep -qx "Ran 301 tests in [0-9.]*s" <<<"$out" || { echo "::error::discovery did not run 301 tests"; exit 1; }
           [ "$(echo "$out" | tail -1)" = "OK (skipped=1)" ] || { echo "::error::expected exactly one skipped test (the cryptography oracle)"; exit 1; }
       - name: "The optional cryptography oracle of tests/test_units.py, skipped above, runs with cryptography installed: 27 tests, no skip"
         run: |
@@ -64,5 +64,5 @@ jobs:
           out=$(python -m unittest tests.test_units 2>&1) || { echo "$out"; exit 1; }
           out=$(printf '%s\n' "$out" | tr -d '\r')
           echo "$out" | tail -3
-          echo "$out" | grep -qx "Ran 27 tests in [0-9.]*s" || { echo "::error::did not run 27 tests"; exit 1; }
+          grep -qx "Ran 27 tests in [0-9.]*s" <<<"$out" || { echo "::error::did not run 27 tests"; exit 1; }
           [ "$(echo "$out" | tail -1)" = "OK" ] || { echo "::error::the cryptography oracle was still skipped"; exit 1; }
