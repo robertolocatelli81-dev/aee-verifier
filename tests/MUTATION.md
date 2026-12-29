@@ -153,13 +153,14 @@ positive controls differ (`verifier.py` L1164 `t[0]` → `t[1]`: 48 of 150 state
 | cli.py L40 | `1 << 20` → `2 << 20`, `1 << 20` → `1 << 21` (read chunk) | equivalent | The chunk only sets how much one `read` asks for; each read is also capped at `limit + 1 - total`, so the bytes read and the moment `InputTooLarge` is raised do not depend on it. Differential: 96 file sizes x limits around 1 and 2 MiB, identical results. |
 | cli.py L69 | `limit + 1 - total` → `limit + 2 - total` | equivalent | One byte more may be read before `total > limit` raises; the file is refused exactly when it is longer than the limit either way. Same differential: identical. |
 
-### Lines changed for canonical base64 (0.2.2, `tests/test_base64_20261229.py`) (1)
+### Lines changed for canonical base64 (0.3.0, `tests/test_base64_20261229.py`) (1)
 
 `decode_base64` was rewritten (SPEC_NOTES N67): the L166 survivor of cbb79e5 is gone with its line, and no other line
 moved. Measured on 2026-12-29, CPython 3.13.18, with the operators of `tests/mutate.py` on the lines of the function: 4
 sites, 3 killed. Nine mutants written by hand (the alphabet dropped from the encoding, from the decoding or from the
 choice of a caller, one of the two alphabets not tried, the comparison made without the padding) were killed, the last
 one on CPython 3.9, 3.10 and 3.11, whose `b64decode` lets excess padding through; on 3.13 it survives and is equivalent.
+On this tree `tests/mutate.py` finds 616 sites in `verifier.py` and 51 in `cli.py` (974 in the six modules).
 
 | Line | Mutation | Class | Why it survives |
 |------|----------|-------|-----------------|

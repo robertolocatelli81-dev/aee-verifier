@@ -3,7 +3,7 @@
 0.1.0 is the code of `main` at cbb79e5 (no tag was made of it). The sections of SPEC_NOTES named below give every
 rule with the measure behind it.
 
-## 0.2.2 — released on 2026-12-29: base64 has one spelling
+## 0.3.0 — released on 2026-12-29: base64 has one spelling
 
 Until 0.2.1 `QQ==`, `QR==`, `QQ` and `QQ=` were read as the same byte: a payload could be respelled without the
 verifier noticing. The suite of the predicate, now run by the CI (revision 32, 288 vectors), refuses two such
@@ -19,6 +19,9 @@ Changes of verdict or tier:
   (`envelope-payload-not-base64`) when its padding is absent or its unused bits are not zero.
 
 An encoder that follows RFC 4648 with the standard alphabet is not affected.
+
+The key policy: a file carrying `NaN`, `Infinity` or `-Infinity`, which are not JSON, pins no key and is named in a
+warning, as a file with a repeated member name already was; before, its keys were pinned (SPEC_NOTES N69).
 
 Not changed: a substrate row whose `attribution` is missing or out of vocabulary is still accepted with `result: fail`,
 where two vectors of the suite expect the statement to be invalid; the text admits both readings (SPEC_NOTES N68).

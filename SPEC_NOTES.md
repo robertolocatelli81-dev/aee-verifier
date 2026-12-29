@@ -9,7 +9,7 @@ holds three sections of the PyPI 0.12.1 README: "What the suite compares"
 (L1–L91), "The registry" (L92–L123) and "Indeterminate vectors" (L124–L174).
 
 This paragraph is about the study build and every version up to 0.2.1; since
-2026-12-29 (0.2.2, N67 and N68) the test set, its changelog, the predicate's
+2026-12-29 (0.3.0, N67 and N68) the test set, its changelog, the predicate's
 settled readings and the reference rails' base64 and row checks have been read.
 Nothing outside those two files, builders.md and the public standards they
 cite (in-toto Statement/ResourceDescriptor/parsing rules, DSSE
@@ -103,7 +103,7 @@ Format: **where** — "quote" — *issue* — **choice**.
 
 ### observationRecords
 
-**N27. Envelope structure versus "covers nothing".** L1300–L1302 `payload`, `payloadType`, `signatures` (≥ 1 entry) are the envelope; L1316–L1318 say a record "whose payload is not so parseable, or whose media type is not `+json`, covers nothing". *A payload that is not base64, a non-string `payloadType` or an empty `signatures` array leaves no PAE bytes to hash, so `batchRoot` cannot even be recomputed.* **Choice:** envelope-level defects make the statement malformed (`observation-records-malformed`); payload-content defects make the record cover nothing. Base64: until 0.2.1 the standard or URL-safe alphabet, with or without padding; since 0.2.2 the one canonical spelling, N67.
+**N27. Envelope structure versus "covers nothing".** L1300–L1302 `payload`, `payloadType`, `signatures` (≥ 1 entry) are the envelope; L1316–L1318 say a record "whose payload is not so parseable, or whose media type is not `+json`, covers nothing". *A payload that is not base64, a non-string `payloadType` or an empty `signatures` array leaves no PAE bytes to hash, so `batchRoot` cannot even be recomputed.* **Choice:** envelope-level defects make the statement malformed (`observation-records-malformed`); payload-content defects make the record cover nothing. Base64: until 0.2.1 the standard or URL-safe alphabet, with or without padding; since 0.3.0 the one canonical spelling, N67.
 
 **N28. `+json` suffix.** L1316 "whose media type ends in `+json`". **Choice:** the string must end with `+json`, compared case-insensitively (RFC 6838 §4.2: type and subtype names are case-insensitive). A media type with parameters (`…+json; charset=utf-8`) does not end in `+json` and covers nothing.
 
@@ -422,14 +422,24 @@ caught row with `basis: substrate`, `method: intercepted` and `result: fail`. Th
 `basis`, or `method` is fail-closed", three members, because such a row "cannot satisfy the class-match requirement", and the
 class match (L554-L560) reads the label and `method`, never `attribution`. For `attribution` the text states another
 consequence: L441-L445 and L1093-L1097, "the row forces `result` to `fail` and can support nothing stronger", which a
-statement already carrying `fail` meets; and L1084-L1087, `attribution` "does not enter the `result` recompute except through
+statement already carrying `fail` meets; and L1084-L1087, `pinned` "does not enter the `result` recompute except through
 the fail-closed arm every required row member with a closed vocabulary shares". Were the statement invalid, there would
 be no `result` to force.
 *Reading B, the suite's:* L1093-L1097 say that the three members are REQUIRED on every row and that a missing or unknown
 value is "fail-closed exactly as an out-of-vocabulary `containmentObserved` label is"; on a substrate row such a label
 makes the attestation invalid (L760-L764), so "exactly as" carries that consequence to `attribution`, and the list of
-three at L761 would be one not updated when 0.7 made `attribution` required.
+three at L761 would be one not updated when 0.7 made `attribution` required. The suite's condition registry
+(`packages/admission/PROFILE-REGISTRY.md` at v0.41.0, `aee-c-105`) words it "fail-closed exactly as basis and method are".
 The sentence of L760-L764 is unchanged in the suite's `fields.md` at v0.41.0 (L455-L459), its list of settled readings has no
 entry on this, and the shorter text proposed at in-toto/attestation#570 no longer has it. **Choice:** reading A stays,
 nothing is forced to match; `tests/run_suite.py` names the two vectors and fails if any other differs or if these stop
 differing. A consumer that takes reading B finds such a row by its `attribution`: it is always a `fail`, never a stronger result.
+Measured on the two vectors with the pinned key: under reading A the row keeps the tier its records earn, `attested`;
+the text does not say where a substrate row that is fail-closed on `attribution` alone sits in the tier ordering.
+
+**N69. `NaN` and `Infinity` in the key policy (2026-12-29).** `json.loads` reads the three words `NaN`, `Infinity`
+and `-Infinity`, which RFC 8259 section 6 does not permit. Measured on 0.2.1: a policy carrying one of them (as a member
+nothing reads, as a `keyid`, as an entry beside a good one) pinned its keys, while a repeated member name (N60) or a
+byte order mark already made the file unusable. **Choice:** such a file is not JSON: the policy is unusable, one warning,
+no key pinned (`tests/test_interop_20261114.py`). No verdict moves; a tier does only for a policy file that carried
+one of the three words. A number such as `1e999` is JSON and is still read (as a member nothing uses).

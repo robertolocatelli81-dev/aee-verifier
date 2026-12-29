@@ -25,7 +25,7 @@
     {
       "id": "aee-proposed-text",
       "kind": "github-commit",
-      "ref": "astrogilda/attestation@predicate/adversarial-execution-evidence:spec/predicates/adversarial-execution-evidence.md",
+      "ref": "astrogilda-forks/attestation@predicate/adversarial-execution-evidence:spec/predicates/adversarial-execution-evidence.md",
       "pinned": "121b9a9857d88b0bf3650d2ac5510294c1769281",
       "why": "the text proposed at in-toto/attestation#570 (SPEC_NOTES N67, N68)"
     },

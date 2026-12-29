@@ -7,7 +7,7 @@ v0.12.1 and the material listed under "Sources used", for the Empirical Software
 "do independent builds of one spec share mistakes?" (finos/ai-governance-framework#337,
 `docs/study/emse-2026/builders.md`).
 
-Version 0.2.2 — released on 2026-12-29; the changes since 0.2.1 are in `CHANGELOG.md`.
+Version 0.3.0 — released on 2026-12-29; the changes since 0.2.1 are in `CHANGELOG.md`.
 
 It reads one statement and decides whether it is valid: for a valid statement
 it prints the recomputed `result` and the per-row evidence tiers; for an
@@ -18,13 +18,13 @@ invalid one it prints the conditions it violated.
 ```bash
 # from the author's PEP 503 index (the wheel and sdist of the GitHub Release; the links carry #sha256= fragments,
 # so pip checks every download)
-pip install --index-url https://robertolocatelli81-dev.github.io/pypi/ aee-verifier==0.2.2
+pip install --index-url https://robertolocatelli81-dev.github.io/pypi/ aee-verifier==0.3.0
 
 # from PyPI, once the release is uploaded there (Trusted Publishing, from the files of the GitHub Release)
-pip install aee-verifier==0.2.2
+pip install aee-verifier==0.3.0
 
 # or straight from the tagged source
-pip install git+https://github.com/robertolocatelli81-dev/aee-verifier@v0.2.2
+pip install git+https://github.com/robertolocatelli81-dev/aee-verifier@v0.3.0
 ```
 
 No dependency is installed: the package uses the standard library only. The wheel, the sdist and `SHA256SUMS` are
@@ -51,7 +51,8 @@ documents: `AEE_SUBSTRATE_KEYS=/path/to/keys.json` holding
 `{"substrateObservationKeys": [{"keyid": "...", "publicKeyHex": "<64 hex>"}]}`
 (32-byte raw Ed25519 public keys).  Unset: every `basis: substrate` row
 derives `unattested`.  A key of small or mixed order is skipped (SPEC_NOTES N60), by the
-command line and, since 2026-11-20, by `Verifier(keys)` used as a library too.
+command line and, since 2026-11-20, by `Verifier(keys)` used as a library too.  A file that is not JSON (a member
+name repeated, or since 0.3.0 `NaN`, `Infinity`, `-Infinity`) pins no key, with a warning.
 
 ### Output
 
@@ -189,7 +190,7 @@ python3 tests/run_suite.py <the vectors/ folder of that commit>
 
 ## Sources used
 
-The study build and every version up to 0.2.1 used only the material the study permits. Since 2026-12-29 (0.2.2) the
+The study build and every version up to 0.2.1 used only the material the study permits. Since 2026-12-29 (0.3.0) the
 suite, its changelog, the predicate's settled readings and the base64 and row checks of the reference verifiers have
 been read, so later agreement with them is no longer that of an independent build. The material of the study build:
 
@@ -218,7 +219,7 @@ requirement-by-requirement inventory is in `REQUIREMENTS.md`.
 ## Tests
 
 ```
-python3 -m unittest discover -s tests -p "test_*.py"     # 309 tests
+python3 -m unittest discover -s tests -p "test_*.py"     # 310 tests
 python3 tests/mutate.py --module verifier               # mutation testing (positive control)
 ```
 
@@ -233,12 +234,12 @@ python3 tests/mutate.py --module verifier               # mutation testing (posi
 * `tests/test_review_fixes.py` (26 tests): the defects found by the review
   before posting (below), each test failing on the first build or killing a
   mutant the first build's suite let survive.
-* `tests/test_interop_20261114.py` (9 tests): external vectors copied unmodified into `tests/interop/` (pins,
+* `tests/test_interop_20261114.py` (10 tests): external vectors copied unmodified into `tests/interop/` (pins,
   licences and SHA-256 in `tests/interop/SOURCES.md`): Wycheproof `ed25519_test.json` (117 valid and 64 invalid cases
   give Wycheproof's answer; the 29 "acceptable" small- or mixed-order keys verify as signatures and every one of the
   30 flagged keys is skipped by the key policy, SPEC_NOTES N60) and the 10 JCS cases of gowebpki/jcs; key-policy
   entries the loader does not use are each named in a warning (3000 generated entries), and a member name repeated
-  in the policy makes it unusable.
+  in the policy makes it unusable, as `NaN` or `Infinity` in it do (since 0.3.0).
 * `tests/test_fix_20261120.py` (21 tests): the defects re-measured on cbb79e5 on 2026-11-20, each test failing there except the guards that check a fix does not over-report, and four defects of the first form of these fixes (68c6507: unread members collected in time quadratic in their number; a list of names cut at 160 characters without a word; memory exhausted after the read still a traceback and exit 1; the note on `networkPosture`): a row repeating `observationRefs` indexes cost time quadratic in the repeats (N23); a member name holding a line break forged lines of the human-readable output (N61); an input larger than the memory the process may use ended in a traceback, exit 1 and no JSON line (N61); members nothing reads, inside the predicate's objects, and signature entries that verify nothing were not named (N59); the key policy of N60 was applied by the command line only, not by `Verifier(keys)` used as a library (N60).
 * `tests/test_decisions_20261120.py` (38 tests): the consumer policies decided on 2026-11-20, each test failing on
   64227ea except four guards (an unhashable `keyid` is no crash; a name that only looks reserved stays an
@@ -268,7 +269,7 @@ python3 tests/mutate.py --module verifier               # mutation testing (posi
   characters and decodes nothing: every text of up to four characters over a set of 14, 400 random byte strings with
   every other spelling of each, and the same spellings on the records and the envelope of a statement. All fail on 0.2.1.
 * `tests/test_release_020.py` (4 tests): the version in the code, in `pyproject.toml`, in the README and in the
-  CHANGELOG is 0.2.2, the README and the CHANGELOG give the same release date, the install lines name this version.
+  CHANGELOG is 0.3.0, the README and the CHANGELOG give the same release date, the install lines name this version.
 * Mutation testing (`tests/mutate.py`, re-measured 2026-10-21 on CPython 3.11.2
   after the integer bound in `jcs.format_number`; `cli.py` and `ed25519.py` re-measured 2026-11-14 after N60; the 3 sites
   added to `verifier.py` on 2026-11-15 by the negative `aeeDropCount` rule measured on 2026-11-16, all killed):
@@ -276,10 +277,10 @@ python3 tests/mutate.py --module verifier               # mutation testing (posi
   survivor is classified in `tests/MUTATION.md` (equivalent or
   verdict-equivalent: message text, short-circuit flags, key-ordering,
   constants whose change is masked by a later step).  These counts are those of cbb79e5; the fixes of
-  2026-11-20 and the decisions of the same day added lines (`tests/mutate.py` now finds 620 sites in `verifier.py` and
-  46 in `cli.py`, 973 in the six modules) and only the sites on the lines they changed were run, with the same operators:
+  2026-11-20 and the decisions of the same day added lines (`tests/mutate.py` then found 620 sites in `verifier.py` and
+  46 in `cli.py`, 973 in the six modules; at 0.3.0, counted on 2026-12-29: 616, 51 and 974) and only the sites on the lines they changed were run, with the same operators:
   for the fixes, `verifier.py` 27 sites, 25 killed, `cli.py` 5 sites, 4 killed; for the decisions (lines that differ
-  from 64227ea), `verifier.py` 45 sites, 44 killed, `cli.py` 15 sites, 12 killed; for N65, 3 sites, 3 killed; for the limit variables read block by block (2026-11-21), `cli.py` 7 sites, 7 killed; for the counting rule of N63 (2026-11-21), `verifier.py` 7 sites, 7 killed; for its second form (the same day), `verifier.py` 3 sites, 3 killed; for the counts in its note (0.2.0), `verifier.py` 4 sites, 4 killed; for canonical base64 (0.2.2), `verifier.py` 4 sites, 3 killed; every survivor is equivalent
+  from 64227ea), `verifier.py` 45 sites, 44 killed, `cli.py` 15 sites, 12 killed; for N65, 3 sites, 3 killed; for the limit variables read block by block (2026-11-21), `cli.py` 7 sites, 7 killed; for the counting rule of N63 (2026-11-21), `verifier.py` 7 sites, 7 killed; for its second form (the same day), `verifier.py` 3 sites, 3 killed; for the counts in its note (0.2.0), `verifier.py` 4 sites, 4 killed; for canonical base64 (0.3.0), `verifier.py` 4 sites, 3 killed; every survivor is equivalent
   (`tests/MUTATION.md`, last three sections). The four survivors of cbb79e5 on the key ordering are gone with the
   rewritten loop.
 
@@ -336,6 +337,8 @@ used only to run or read its receipt-signature family; no statement of this
 predicate's test set, no changelog and no verifier of this predicate were
 opened.  That exposure is
 declared in our reply on finos/ai-governance-framework#337.
+This section is about the study build and the versions up to 0.2.1: for 0.3.0 the agent that wrote the change and
+the one that reviewed it both read the suite ("Sources used").
 
 ## License
 

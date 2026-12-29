@@ -131,11 +131,16 @@ def _no_duplicate_members(pairs):
     return dict(pairs)
 
 
+def _no_constant(name):                    # NaN, Infinity, -Infinity are not JSON (RFC 8259 6); json.loads reads them
+    raise ValueError("%s is not JSON" % name)
+
+
 def load_key_policy(path: Optional[str], warn) -> Optional[List[Tuple[str, bytes]]]:
     if not path:
         return None
     try:                                   # bounded as the statement is (N62): an endless device stops at the limit
-        doc = json.loads(read_limited(path, MAX_INPUT_BYTES).decode("utf-8"), object_pairs_hook=_no_duplicate_members)
+        doc = json.loads(read_limited(path, MAX_INPUT_BYTES).decode("utf-8"), object_pairs_hook=_no_duplicate_members,
+                         parse_constant=_no_constant)
     except Exception as exc:  # fail-closed: no keys; neither the path (it may be a key set by mistake) nor the text
         warn("%s (a path of %d characters) could not be read as JSON (%s); treating as no pinned key"
              % (ENV_KEYS, len(path), why(exc)))

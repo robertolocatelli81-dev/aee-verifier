@@ -140,6 +140,26 @@ class TestPolicyEntries(unittest.TestCase):
             self.assertEqual(len(warnings), 1)
             self.assertIn("duplicate member", warnings[0])
 
+    def test_nan_and_infinity_make_the_policy_unusable(self):
+        # until 0.2.1 json.loads read them and the key beside them was pinned: such a file is not JSON (RFC 8259 6)
+        entry = '{"keyid":"k","publicKeyHex":"%s"}' % self.PK
+        texts = ['{"substrateObservationKeys":[%s],"x":%s}' % (entry, c) for c in ("NaN", "Infinity", "-Infinity")]
+        texts += ['{"substrateObservationKeys":[{"keyid":NaN,"publicKeyHex":"%s"}]}' % self.PK,
+                  '{"substrateObservationKeys":[%s,{"n":-Infinity}]}' % entry, '{"substrateObservationKeys":[NaN,%s]}' % entry]
+        for text in texts + ['{"substrateObservationKeys":[%s],"x":"NaN"}' % entry]:
+            warnings = []
+            with tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, "k.json")
+                with open(path, "w") as fh:
+                    fh.write(text)
+                keys = cli.load_key_policy(path, warnings.append)
+            if text in texts:
+                self.assertIsNone(keys, text)
+                self.assertEqual(len(warnings), 1, warnings)
+                self.assertIn("could not be read as JSON (ValueError)", warnings[0])
+            else:                          # the positive control: the same word inside a string is JSON
+                self.assertEqual(keys, [("k", bytes.fromhex(self.PK))], text)
+
     def test_top_level_member_and_non_point_key_are_named(self):
         not_a_point = (2 ** 255 - 19).to_bytes(32, "little").hex()          # y = p: no canonical point
         keys, warnings = load({"substrateObservationKeys": [{"keyid": "np", "publicKeyHex": not_a_point},

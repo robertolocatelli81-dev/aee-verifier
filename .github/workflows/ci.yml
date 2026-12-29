@@ -47,19 +47,19 @@ jobs:
           check test_verifier 163 "OK"
           check test_units 27 "OK (skipped=1)"      # the one skip is the optional cryptography oracle, run in the last step
           check test_review_fixes 26 "OK"
-          check test_interop_20261114 9 "OK"
+          check test_interop_20261114 10 "OK"
           check test_fix_20261120 21 "OK"
           check test_decisions_20261120 38 "OK"
           check test_release_020 4 "OK"
           check test_secrets_20261127 13 "OK"
           check test_base64_20261229 8 "OK"
-      - name: The whole suite through discovery (309 tests, as the README states; the only skip is the cryptography oracle)
+      - name: The whole suite through discovery (310 tests, as the README states; the only skip is the cryptography oracle)
         run: |
           set -e
           out=$(python -m unittest discover -s tests -p "test_*.py" 2>&1) || { echo "$out"; exit 1; }
           out=$(printf '%s\n' "$out" | tr -d '\r')
           echo "$out" | tail -3
-          grep -qx "Ran 309 tests in [0-9.]*s" <<<"$out" || { echo "::error::discovery did not run 309 tests"; exit 1; }
+          grep -qx "Ran 310 tests in [0-9.]*s" <<<"$out" || { echo "::error::discovery did not run 310 tests"; exit 1; }
           [ "$(echo "$out" | tail -1)" = "OK (skipped=1)" ] || { echo "::error::expected exactly one skipped test (the cryptography oracle)"; exit 1; }
       - name: "The conformance suite of the predicate, by commit (tests/run_suite.py checks the manifest's SHA-256 and the corpus digest)"
         run: |
