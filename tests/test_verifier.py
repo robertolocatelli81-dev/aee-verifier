@@ -745,14 +745,13 @@ class TestRecordsStructure(Base):
         st["predicate"]["observationRecords"] = "x"
         self.assertReject(st, "observation-records-malformed")
 
-    def test_urlsafe_base64_accepted(self):
+    def test_unpadded_base64_refused(self):
+        # accepted until 0.2.1; SPEC_NOTES N67 (tests/test_base64_20261229.py has every other spelling)
         st, _ = B.scenario_pass()
         for rec in st["predicate"]["observationRecords"]:
             raw = base64.b64decode(rec["payload"])
             rec["payload"] = base64.urlsafe_b64encode(raw).decode().rstrip("=")
-            sig = base64.b64decode(rec["signatures"][0]["sig"])
-            rec["signatures"][0]["sig"] = base64.urlsafe_b64encode(sig).decode()
-        self.assertAccept(st, "pass", KEYS, tiers=["attested"] * 3)
+        self.assertReject(st, "observation-records-malformed")
 
     def test_duplicate_record(self):
         st, info = B.scenario_fail()
@@ -1120,7 +1119,7 @@ class TestCoverageValidity(Base):
     def test_interception_referenced_only_by_clean_row(self):
         st, _ = B.scenario_fail()
         st["predicate"]["attackResults"][1]["observationRefs"].append(0)  # clean row points at interception
-        rep = self.assertReject(st, "clean-row-references-interception")
+        self.assertReject(st, "clean-row-references-interception")
 
     def test_clean_artifact_row_referencing_interception(self):
         st, _ = B.scenario_fail()

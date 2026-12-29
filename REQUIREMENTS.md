@@ -123,7 +123,7 @@ Codes are this verifier's names (the spec defines none); see README.md.
 
 | Line | Requirement | Check | Code |
 |------|-------------|-------|------|
-| L1300–L1302 | `payload`, `payloadType`, `signatures` (≥ 1 entry) | `_load_records` (N27) | `observation-records-malformed` |
+| L1300–L1302 | `payload` (canonical base64, N67), `payloadType`, `signatures` (≥ 1 entry) | `_load_records` (N27) | `observation-records-malformed` |
 | L1310–L1318 | covering payload canonical RFC 8785, valid I-JSON, BMP names, `+json` media type, reserved members; otherwise covers nothing | `_parse_payload` | `referenced-record-unparseable` / excluded from covering |
 | L1320–L1340 | reserved members per kind: interception `aeePayloadCommitment`; arming `armedAt` (profile, ≤ `issuedAt`), `aeePostureDigest` = pinned, `aeeAssessedAttacks`, `aeeMethod` intercepted; sealed `aeeStillArmed` bool, `aeeDropCount` int, `aeePostureDigest`, `aeeObservedSet`, `aeeObservedAttacks`, optional `aeeDropBound`, `aeeMethod` intercepted; examination `aeeMethod` reconstructed (payload SHOULD identify states: not checked) | `_check_kind` | `*-record-invalid` |
 | L1344–L1347 | a record violating any constraint of its kind covers nothing | `kind_valid` | as above |

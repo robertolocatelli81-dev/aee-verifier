@@ -7,7 +7,7 @@ v0.12.1 and the material listed under "Sources used", for the Empirical Software
 "do independent builds of one spec share mistakes?" (finos/ai-governance-framework#337,
 `docs/study/emse-2026/builders.md`).
 
-Version 0.2.1 — released on 2026-11-27; the changes since 0.2.0 are in `CHANGELOG.md`.
+Version 0.2.2 — released on 2026-12-29; the changes since 0.2.1 are in `CHANGELOG.md`.
 
 It reads one statement and decides whether it is valid: for a valid statement
 it prints the recomputed `result` and the per-row evidence tiers; for an
@@ -18,13 +18,13 @@ invalid one it prints the conditions it violated.
 ```bash
 # from the author's PEP 503 index (the wheel and sdist of the GitHub Release; the links carry #sha256= fragments,
 # so pip checks every download)
-pip install --index-url https://robertolocatelli81-dev.github.io/pypi/ aee-verifier==0.2.1
+pip install --index-url https://robertolocatelli81-dev.github.io/pypi/ aee-verifier==0.2.2
 
 # from PyPI, once the release is uploaded there (Trusted Publishing, from the files of the GitHub Release)
-pip install aee-verifier==0.2.1
+pip install aee-verifier==0.2.2
 
 # or straight from the tagged source
-pip install git+https://github.com/robertolocatelli81-dev/aee-verifier@v0.2.1
+pip install git+https://github.com/robertolocatelli81-dev/aee-verifier@v0.2.2
 ```
 
 No dependency is installed: the package uses the standard library only. The wheel, the sdist and `SHA256SUMS` are
@@ -44,7 +44,7 @@ the repository root (elsewhere Python exits 1 with "No module named aee_verifier
 
 Python 3.9 or later, standard library only (no third-party dependency; the
 Ed25519 verifier is RFC 8032 in plain Python).  Tested on CPython 3.9.25,
-3.11.2 and 3.13.15.
+3.10.22, 3.11.18, 3.12.16, 3.13.18 and 3.14.11 (macOS, 2026-12-29; the CI adds Linux and Windows).
 
 Consumer key policy (optional) via the environment variable the harness
 documents: `AEE_SUBSTRATE_KEYS=/path/to/keys.json` holding
@@ -72,7 +72,7 @@ Human-readable lines, then **one JSON object on the last line**:
   `evidenceTier` keep L779–L781 (ignored, never moving the derivation) and, since 2026-11-20, are named too, in a note
   of their own (`ignored predicate member(s) the spec reserves …`).
   Since 2026-11-20 also the members of the objects inside the predicate that nothing reads (closed lists
-  `NESTED_MEMBERS`), and the signature entries whose `sig` is not base64 of 64 bytes or whose `keyid` is not a string.
+  `NESTED_MEMBERS`), and the signature entries whose `sig` is not canonical base64 of 64 bytes or whose `keyid` is not a string.
   A list of names longer than 160 characters is cut there and followed by the count (`... (N in all; list cut at 160
   characters)`). Not named: the members of a DigestSet, and a member added to `networkPosture` on a statement that
   carries no record (with records it moves the digest they must carry, SPEC_NOTES N16).
@@ -110,6 +110,10 @@ when set, ASCII decimal digits, at least 1, or exit 2 `usage`) is read no furthe
 The input file may be the bare in-toto Statement or a DSSE envelope
 (`application/vnd.in-toto+json`) wrapping it; the envelope signature is not
 verified (the harness defines no envelope key channel).
+
+Base64 is read in its one canonical spelling (padded, unused bits zero, no other character): the standard alphabet in
+a record's `payload` and `sig`, as the predicate's settled readings ask; the standard or the URL-safe one in the
+envelope around the statement, as DSSE asks (SPEC_NOTES N67).
 
 ## What it covers
 
@@ -170,9 +174,24 @@ codes (`invalid-utf8`, `duplicate-member`, `nesting-depth-exceeded`,
 `ill-formed-string`, `integer-out-of-safe-range`, `number-out-of-range`,
 `malformed-json`) and the four `<kind>-record-invalid` names.
 
+## Conformance suite
+
+The predicate's own suite (agent-evidence-vectors v0.41.0, `suiteRevision` 32, 288 vectors) is run by the CI, fetched
+by commit and checked against the SHA-256 of its manifest and its corpus digest (`tests/interop/SOURCES.md`). Measured
+on 2026-12-29: verdict, result and the tiers the manifest states agree on 286 vectors (0.2.1: 284). The two others,
+`v590d80afd6a67f0f` and `vb370622a59690b75`, are a substrate row whose `attribution` is missing or out of vocabulary: the
+suite calls the statement invalid, this verifier accepts it with `result: fail`, and the text admits both readings
+(SPEC_NOTES N68). The condition names are not compared: the suite's own manifest calls them measured, not normative.
+
+```
+python3 tests/run_suite.py <the vectors/ folder of that commit>
+```
+
 ## Sources used
 
-Only the material the study permits:
+The study build and every version up to 0.2.1 used only the material the study permits. Since 2026-12-29 (0.2.2) the
+suite, its changelog, the predicate's settled readings and the base64 and row checks of the reference verifiers have
+been read, so later agreement with them is no longer that of an independent build. The material of the study build:
 
 * `spec/adversarial-execution-evidence-v0.12.1.md` — the pinned spec,
   sha256 `759d2383e5da36fa509dc335e6159a20b87641b25ebbadcf1676c55d75ffd8b0` (verified);
@@ -190,7 +209,7 @@ Only the material the study permits:
   media type names) are cited in SPEC_NOTES from prior knowledge; they were not
   downloaded or re-read for this build.
 
-Not opened: the test set, its changelog, the reference `aee` / `aee-verify`
+Not opened for it: the test set, its changelog, the reference `aee` / `aee-verify`
 rails, `aee/codes.go`, any other verifier for this predicate, any other file
 of the agent-evidence-vectors repository.  Every place where the text alone
 did not decide a behaviour is recorded in `SPEC_NOTES.md`; the
@@ -199,7 +218,7 @@ requirement-by-requirement inventory is in `REQUIREMENTS.md`.
 ## Tests
 
 ```
-python3 -m unittest discover -s tests -p "test_*.py"     # 301 tests
+python3 -m unittest discover -s tests -p "test_*.py"     # 309 tests
 python3 tests/mutate.py --module verifier               # mutation testing (positive control)
 ```
 
@@ -245,8 +264,11 @@ python3 tests/mutate.py --module verifier               # mutation testing (posi
   where the statement path goes);
   an audit hook checks that no process, connection or write is made; three positive controls. Six of the tests fail
   on 0.2.0.
+* `tests/test_base64_20261229.py` (8 tests): canonical base64 (SPEC_NOTES N67), against an oracle that reads the
+  characters and decodes nothing: every text of up to four characters over a set of 14, 400 random byte strings with
+  every other spelling of each, and the same spellings on the records and the envelope of a statement. All fail on 0.2.1.
 * `tests/test_release_020.py` (4 tests): the version in the code, in `pyproject.toml`, in the README and in the
-  CHANGELOG is 0.2.1, the README and the CHANGELOG give the same release date, the install lines name this version.
+  CHANGELOG is 0.2.2, the README and the CHANGELOG give the same release date, the install lines name this version.
 * Mutation testing (`tests/mutate.py`, re-measured 2026-10-21 on CPython 3.11.2
   after the integer bound in `jcs.format_number`; `cli.py` and `ed25519.py` re-measured 2026-11-14 after N60; the 3 sites
   added to `verifier.py` on 2026-11-15 by the negative `aeeDropCount` rule measured on 2026-11-16, all killed):
@@ -257,8 +279,8 @@ python3 tests/mutate.py --module verifier               # mutation testing (posi
   2026-11-20 and the decisions of the same day added lines (`tests/mutate.py` now finds 620 sites in `verifier.py` and
   46 in `cli.py`, 973 in the six modules) and only the sites on the lines they changed were run, with the same operators:
   for the fixes, `verifier.py` 27 sites, 25 killed, `cli.py` 5 sites, 4 killed; for the decisions (lines that differ
-  from 64227ea), `verifier.py` 45 sites, 44 killed, `cli.py` 15 sites, 12 killed; for N65, 3 sites, 3 killed; for the limit variables read block by block (2026-11-21), `cli.py` 7 sites, 7 killed; for the counting rule of N63 (2026-11-21), `verifier.py` 7 sites, 7 killed; for its second form (the same day), `verifier.py` 3 sites, 3 killed; for the counts in its note (0.2.0), `verifier.py` 4 sites, 4 killed; every survivor is equivalent
-  (`tests/MUTATION.md`, last two sections). The four survivors of cbb79e5 on the key ordering are gone with the
+  from 64227ea), `verifier.py` 45 sites, 44 killed, `cli.py` 15 sites, 12 killed; for N65, 3 sites, 3 killed; for the limit variables read block by block (2026-11-21), `cli.py` 7 sites, 7 killed; for the counting rule of N63 (2026-11-21), `verifier.py` 7 sites, 7 killed; for its second form (the same day), `verifier.py` 3 sites, 3 killed; for the counts in its note (0.2.0), `verifier.py` 4 sites, 4 killed; for canonical base64 (0.2.2), `verifier.py` 4 sites, 3 killed; every survivor is equivalent
+  (`tests/MUTATION.md`, last three sections). The four survivors of cbb79e5 on the key ordering are gone with the
   rewritten loop.
 
 ## Review before posting

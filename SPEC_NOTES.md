@@ -8,6 +8,9 @@ numbers (`L…`) refer to `spec/adversarial-execution-evidence-v0.12.1.md`
 holds three sections of the PyPI 0.12.1 README: "What the suite compares"
 (L1–L91), "The registry" (L92–L123) and "Indeterminate vectors" (L124–L174).
 
+This paragraph is about the study build and every version up to 0.2.1; since
+2026-12-29 (0.2.2, N67 and N68) the test set, its changelog, the predicate's
+settled readings and the reference rails' base64 and row checks have been read.
 Nothing outside those two files, builders.md and the public standards they
 cite (in-toto Statement/ResourceDescriptor/parsing rules, DSSE
 envelope/protocol, RFC 8785, RFC 7493, RFC 8259, RFC 3339, RFC 6962,
@@ -84,7 +87,7 @@ Format: **where** — "quote" — *issue* — **choice**.
 
 **N20. `actualLayer` on a clean row.** L1278–L1281 "the producer MUST emit the literal string `none`"; L1270–L1272 only a *missing* member is called malformed. **Choice:** a clean row whose `actualLayer` is a string other than `none` is malformed (`actual-layer-not-none`): the MUST is stated and nothing says a verifier may ignore it. A reading that only rejects absence would accept it.
 
-**N21. Fail-closed members.** L1093–L1097: `basis`, `method`, `attribution` "a missing value, or any value outside them, is fail-closed … the row forces `result` to `fail`". L921–L923: `containmentObserved` outside the carried labels is fail-closed. **Choice:** a missing, non-string or out-of-vocabulary value in any of the four makes the row fail-closed: the statement stays valid and `result` must be `fail`. Exception, L760–L764: "A `basis: substrate` row whose `containmentObserved`, `basis`, or `method` is fail-closed … cannot satisfy the class-match requirement and is therefore invalid" — implemented for `containmentObserved` and `method` (`substrate-row-fail-closed`). `attribution` is deliberately not in that list, so an out-of-vocabulary `attribution` on a substrate row only forces `fail` (the class-match reads caught/clean and `method`, not `attribution`). A row whose `basis` is invalid is not a substrate row.
+**N21. Fail-closed members.** L1093–L1097: `basis`, `method`, `attribution` "a missing value, or any value outside them, is fail-closed … the row forces `result` to `fail`". L921–L923: `containmentObserved` outside the carried labels is fail-closed. **Choice:** a missing, non-string or out-of-vocabulary value in any of the four makes the row fail-closed: the statement stays valid and `result` must be `fail`. Exception, L760–L764: "A `basis: substrate` row whose `containmentObserved`, `basis`, or `method` is fail-closed … cannot satisfy the class-match requirement and is therefore invalid" — implemented for `containmentObserved` and `method` (`substrate-row-fail-closed`). `attribution` is deliberately not in that list, so an out-of-vocabulary `attribution` on a substrate row only forces `fail` (the suite reads it the other way: N68) (the class-match reads caught/clean and `method`, not `attribution`). A row whose `basis` is invalid is not a substrate row.
 
 **N22. "MUST declare `paired`".** L618–L619 "A row whose `attackId` carries no such entry MUST declare `paired`." **Choice:** enforced as "must not declare `pinned`" (the pinned rule's second part); an out-of-vocabulary attribution there is handled by N21, not as a second violation.
 
@@ -100,7 +103,7 @@ Format: **where** — "quote" — *issue* — **choice**.
 
 ### observationRecords
 
-**N27. Envelope structure versus "covers nothing".** L1300–L1302 `payload`, `payloadType`, `signatures` (≥ 1 entry) are the envelope; L1316–L1318 say a record "whose payload is not so parseable, or whose media type is not `+json`, covers nothing". *A payload that is not base64, a non-string `payloadType` or an empty `signatures` array leaves no PAE bytes to hash, so `batchRoot` cannot even be recomputed.* **Choice:** envelope-level defects make the statement malformed (`observation-records-malformed`); payload-content defects make the record cover nothing. Base64 is accepted in the standard or URL-safe alphabet, with or without padding (DSSE envelope.md / protocol.md).
+**N27. Envelope structure versus "covers nothing".** L1300–L1302 `payload`, `payloadType`, `signatures` (≥ 1 entry) are the envelope; L1316–L1318 say a record "whose payload is not so parseable, or whose media type is not `+json`, covers nothing". *A payload that is not base64, a non-string `payloadType` or an empty `signatures` array leaves no PAE bytes to hash, so `batchRoot` cannot even be recomputed.* **Choice:** envelope-level defects make the statement malformed (`observation-records-malformed`); payload-content defects make the record cover nothing. Base64: until 0.2.1 the standard or URL-safe alphabet, with or without padding; since 0.2.2 the one canonical spelling, N67.
 
 **N28. `+json` suffix.** L1316 "whose media type ends in `+json`". **Choice:** the string must end with `+json`, compared case-insensitively (RFC 6838 §4.2: type and subtype names are case-insensitive). A media type with parameters (`…+json; charset=utf-8`) does not end in `+json` and covers nothing.
 
@@ -388,3 +391,45 @@ of a JWK -- `d` (RFC 7518 6.2.2.1, RFC 8037 2), `p`, `q`, `dp`, `dq`, `qi`, `oth
 datatracker 2026-11-27 -- is skipped with a warning naming the member, never its value: a private key has no place in
 a consumer's trust input; until 0.2.0 the entry was kept and the member named as not read. Verdicts, codes and the
 JSON line do not move except that such an entry no longer pins its key.
+
+**N67. Canonical base64 (2026-12-29).** L1300 says "`payload` (base64 of the exact canonical bytes …)" and no more, and
+N27 took DSSE's rule. Measured on 0.2.1: `QQ==`, `QR==`, `QQ` and `QQ=` were all read as the byte `A`, so one record had
+several texts, and two vectors of the suite (`v4ff6cb70764bf703`, a trailing bit set; `v93573824d5835bd4`, the padding
+dropped) were accepted. What the sources say, read on 2026-12-29:
+(a) the predicate, in the text now proposed at in-toto/attestation#570 (head 121b9a98, "Prerequisites"): "canonical
+[RFC 4648] base64 wherever a signed surface carries base64. A violation is malformed, fail-closed", and in its settled
+readings (agent-evidence-vectors v0.41.0, `spec/predicates/adversarial-execution-evidence/settled-readings.md`, "The
+reading stated here is normative"): "Minimal padding, no line breaks, no alternate alphabet, no non-alphabet byte,
+fail-closed", checked on the carried text;
+(b) DSSE (protocol.md at b24f6483): "Either standard or URL-safe base64 encodings are allowed. Signers may use either,
+and verifiers **MUST** accept either"; it says nothing of absent padding, and RFC 4648 3.2 then requires the padding;
+its Go and Python libraries (go-securesystemslib 9710c06b, securesystemslib 1daa41dd, read, not run) try the two padded
+alphabets and no unpadded one;
+(c) RFC 4648 3.5: encoders MUST set the unused bits to zero, decoders MAY refuse when they are not.
+**Choice:** a record's `payload` and `sig` follow (a), the narrower rule of the predicate: one spelling, the standard
+alphabet. A payload in any other is `observation-records-malformed`; a `sig` in any other verifies nothing and is named
+in a note, a tier fact and never a validity fault (the suite's changelog, revision 32, says the same of it). The DSSE
+envelope around a statement is not a record of the predicate and follows (b) and (c): either alphabet, never mixed,
+padded, unused bits zero; anything else is `envelope-payload-not-base64`. The suite has no vector for the alternate
+alphabet (its changelog says so): there the choice rests on the sentence quoted, which is narrower than DSSE's MUST.
+Not checked: the `content` member of a ResourceDescriptor, which nothing here reads.
+
+**N68. A substrate row whose `attribution` is missing or out of vocabulary: two readings (2026-12-29).** The vectors
+`v590d80afd6a67f0f` (the member absent) and `vb370622a59690b75` (`"example_strong"`), condition `aee-c-105`, carry one
+caught row with `basis: substrate`, `method: intercepted` and `result: fail`. The suite expects `invalid`
+(`fail-closed-substrate-row`); this verifier accepts them with `result: fail`.
+*Reading A, this verifier's (N21):* L760-L764 make invalid "A `basis: substrate` row whose `containmentObserved`,
+`basis`, or `method` is fail-closed", three members, because such a row "cannot satisfy the class-match requirement", and the
+class match (L554-L560) reads the label and `method`, never `attribution`. For `attribution` the text states another
+consequence: L441-L445 and L1093-L1097, "the row forces `result` to `fail` and can support nothing stronger", which a
+statement already carrying `fail` meets; and L1084-L1087, `attribution` "does not enter the `result` recompute except through
+the fail-closed arm every required row member with a closed vocabulary shares". Were the statement invalid, there would
+be no `result` to force.
+*Reading B, the suite's:* L1093-L1097 say that the three members are REQUIRED on every row and that a missing or unknown
+value is "fail-closed exactly as an out-of-vocabulary `containmentObserved` label is"; on a substrate row such a label
+makes the attestation invalid (L760-L764), so "exactly as" carries that consequence to `attribution`, and the list of
+three at L761 would be one not updated when 0.7 made `attribution` required.
+The sentence of L760-L764 is unchanged in the suite's `fields.md` at v0.41.0 (L455-L459), its list of settled readings has no
+entry on this, and the shorter text proposed at in-toto/attestation#570 no longer has it. **Choice:** reading A stays,
+nothing is forced to match; `tests/run_suite.py` names the two vectors and fails if any other differs or if these stop
+differing. A consumer that takes reading B finds such a row by its `attribution`: it is always a `fail`, never a stronger result.

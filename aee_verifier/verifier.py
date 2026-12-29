@@ -148,24 +148,24 @@ def sorted_unique_strings(arr: Any) -> bool:
     return all(keys[i] < keys[i + 1] for i in range(len(keys) - 1))
 
 
-def decode_base64(s: Any) -> Optional[bytes]:
-    """DSSE: standard or URL-safe alphabet, padding optional; invalid -> None."""
-    if not isinstance(s, str) or s == "":
-        return None if not isinstance(s, str) else b""
-    if re.match(r"[A-Za-z0-9+/]*={0,2}\Z", s):
-        alphabet = None
-    elif re.match(r"[A-Za-z0-9_-]*={0,2}\Z", s):
-        alphabet = b"-_"
-    else:
+def decode_base64(s: Any, urlsafe: bool = False) -> Optional[bytes]:
+    """The bytes of ``s`` when ``s`` is their one canonical base64 spelling, else None (SPEC_NOTES N67).
+
+    A record's payload and sig: the standard alphabet only (the predicate's registry entry and settled readings).
+    ``urlsafe``, for the DSSE envelope around a statement: the URL-safe alphabet too (DSSE protocol.md, MUST), never
+    the two mixed.  Padding is required and the bits of the last character that no byte uses are zero (RFC 4648
+    3.2, 3.5), checked on the text: it must equal the encoding of the bytes it decodes to."""
+    if not isinstance(s, str):
         return None
-    body = s.rstrip("=")
-    if len(body) % 4 == 1:
-        return None
-    padded = body + "=" * (-len(body) % 4)
-    try:
-        return base64.b64decode(padded, altchars=alphabet, validate=True)
-    except Exception:
-        return None
+    alphabets = (None, b"-_") if urlsafe else (None,)
+    for altchars in alphabets:
+        try:
+            raw = base64.b64decode(s, altchars=altchars, validate=True)
+        except ValueError:                  # binascii.Error, or a character outside ASCII
+            continue
+        if base64.b64encode(raw, altchars=altchars).decode("ascii") == s:
+            return raw
+    return None
 
 
 def pae(payload_type: str, payload: bytes) -> bytes:
@@ -366,9 +366,9 @@ class Verifier:
             if value.get("payloadType") != IN_TOTO_ENVELOPE_TYPE:
                 rep.fail("envelope-payload-type", "DSSE envelope payloadType is not %s" % IN_TOTO_ENVELOPE_TYPE)
                 return None
-            inner = decode_base64(value.get("payload"))
+            inner = decode_base64(value.get("payload"), urlsafe=True)
             if inner is None:
-                rep.fail("envelope-payload-not-base64", "DSSE envelope payload is not base64")
+                rep.fail("envelope-payload-not-base64", "DSSE envelope payload is not canonical base64")
                 return None
             rep.notes.append("input was a DSSE envelope; envelope signature not verified (no envelope key policy)")
             value = self._parse_json(inner, rep, "statement (envelope payload)")
@@ -788,7 +788,7 @@ class Verifier:
                 rep.fail("observation-records-malformed", "observationRecords[%d].payloadType must be a string" % i)
                 ok = False
             if payload is None:
-                rep.fail("observation-records-malformed", "observationRecords[%d].payload must be base64" % i)
+                rep.fail("observation-records-malformed", "observationRecords[%d].payload must be canonical base64 (standard alphabet, padded)" % i)
                 ok = False
             if not (isinstance(sigs, list) and sigs and all(isinstance(s, dict) and isinstance(s.get("sig"), str) for s in sigs)):
                 rep.fail("observation-records-malformed", "observationRecords[%d].signatures must carry at least one entry with a string sig" % i)
@@ -816,7 +816,7 @@ class Verifier:
                 if "keyid" in sig and not isinstance(sig.get("keyid"), str):
                     bad_keyid.append("%d.%d" % (rec.index, j))
         if not_sig:
-            rep.notes.append("observationRecords signature entr(y/ies) [record.signature] %s: sig is not base64 of 64 bytes, so it can verify nothing (Ed25519)" % listed(not_sig))
+            rep.notes.append("observationRecords signature entr(y/ies) [record.signature] %s: sig is not canonical base64 of 64 bytes, so it can verify nothing (Ed25519)" % listed(not_sig))
         if bad_keyid:
             rep.notes.append("observationRecords signature entr(y/ies) [record.signature] %s: keyid is not a string, so it is no lookup hint" % listed(bad_keyid))
         seen: Dict[bytes, int] = {}

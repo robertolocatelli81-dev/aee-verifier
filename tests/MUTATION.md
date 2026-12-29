@@ -70,12 +70,11 @@ test as well.
 
 Line numbers refer to the committed sources.
 
-### `verifier.py` (19 of the 25 of cbb79e5; lines of this tree)
+### `verifier.py` (18 of the 25 of cbb79e5; lines of this tree)
 
 | Line | Mutation | Class | Why it survives |
 |------|----------|-------|-----------------|
 | L140 | `<=` → `<` in `is_bmp` | equivalent | U+FFFF is a noncharacter, already rejected by the parser; no string reaching `is_bmp` contains it. |
-| L166 | `validate=True` → `False` | equivalent | The regexes above it are anchored with `\Z` and admit only the alphabet plus up to two `=`; `validate` has nothing left to reject (490,000 sampled strings agree). |
 | L208 | `reserved_ok = False` initial → `True` | equivalent | Overwritten whenever the payload parses; `usable` also requires `parsed is not None`. |
 | L647, L650, L679, L708 | `ok = False` → `True` | verdict-equivalent | Short-circuit flags inside the environment and coverage checks; the failing code is already recorded, continuing only adds codes. |
 | L725 | `counts.get(c, 0)` → `get(c, 1)` in the message `%d` | message-only | The condition is on the line above; this is the count printed in the message. |
@@ -153,3 +152,15 @@ positive controls differ (`verifier.py` L1164 `t[0]` → `t[1]`: 48 of 150 state
 | verifier.py L1160 | sort key `1` → `2` for an entry whose `keyid` names no pinned key | equivalent | The key only orders the entries, pinned hints (`0`) first; `0 < 2` orders them as `0 < 1` does. Differential: 150 generated statements, identical JSON line, refinement, notes and number of verifications. |
 | cli.py L40 | `1 << 20` → `2 << 20`, `1 << 20` → `1 << 21` (read chunk) | equivalent | The chunk only sets how much one `read` asks for; each read is also capped at `limit + 1 - total`, so the bytes read and the moment `InputTooLarge` is raised do not depend on it. Differential: 96 file sizes x limits around 1 and 2 MiB, identical results. |
 | cli.py L69 | `limit + 1 - total` → `limit + 2 - total` | equivalent | One byte more may be read before `total > limit` raises; the file is refused exactly when it is longer than the limit either way. Same differential: identical. |
+
+### Lines changed for canonical base64 (0.2.2, `tests/test_base64_20261229.py`) (1)
+
+`decode_base64` was rewritten (SPEC_NOTES N67): the L166 survivor of cbb79e5 is gone with its line, and no other line
+moved. Measured on 2026-12-29, CPython 3.13.18, with the operators of `tests/mutate.py` on the lines of the function: 4
+sites, 3 killed. Nine mutants written by hand (the alphabet dropped from the encoding, from the decoding or from the
+choice of a caller, one of the two alphabets not tried, the comparison made without the padding) were killed, the last
+one on CPython 3.9, 3.10 and 3.11, whose `b64decode` lets excess padding through; on 3.13 it survives and is equivalent.
+
+| Line | Mutation | Class | Why it survives |
+|------|----------|-------|-----------------|
+| L163 | `validate=True` → `False` | equivalent | The text must equal the encoding of the decoded bytes, which holds for no text with a character `validate` refuses. |

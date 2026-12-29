@@ -3,6 +3,29 @@
 0.1.0 is the code of `main` at cbb79e5 (no tag was made of it). The sections of SPEC_NOTES named below give every
 rule with the measure behind it.
 
+## 0.2.2 — released on 2026-12-29: base64 has one spelling
+
+Until 0.2.1 `QQ==`, `QR==`, `QQ` and `QQ=` were read as the same byte: a payload could be respelled without the
+verifier noticing. The suite of the predicate, now run by the CI (revision 32, 288 vectors), refuses two such
+statements that 0.2.1 accepted. The rule and its sources are in SPEC_NOTES N67.
+
+Changes of verdict or tier:
+
+- a record `payload` that is not the canonical base64 of its bytes in the standard alphabet (absent or excess padding,
+  unused bits that are not zero, the URL-safe alphabet) is `observation-records-malformed`; before, accepted;
+- a record `sig` in such a spelling verifies nothing, so a row citing the record is `unattested` unless another entry
+  verifies; a note names it. The verdict does not move;
+- the payload of a DSSE envelope around the statement is read in either alphabet, as before, and refused
+  (`envelope-payload-not-base64`) when its padding is absent or its unused bits are not zero.
+
+An encoder that follows RFC 4648 with the standard alphabet is not affected.
+
+Not changed: a substrate row whose `attribution` is missing or out of vocabulary is still accepted with `result: fail`,
+where two vectors of the suite expect the statement to be invalid; the text admits both readings (SPEC_NOTES N68).
+
+New: `tests/run_suite.py`, `tests/test_base64_20261229.py`; the CI also runs every week; `SOURCES.json` and
+`.github/workflows/sources-drift.yml` report when the suite or the proposed text moves; `.github/dependabot.yml`.
+
 ## 0.2.1 — released on 2026-11-27: a secret given does not come out
 
 A secret given to the verifier does not come out of it (SPEC_NOTES N66, `tests/test_secrets_20261127.py`). Measured

@@ -3,6 +3,8 @@ on:
   push:
     branches: ["**"]
   pull_request:
+  schedule:   # every week, also without a push: a new runner image or Python that breaks the suite turns the run red
+    - cron: "23 5 * * 2"
 permissions:
   contents: read
 jobs:
@@ -17,6 +19,7 @@ jobs:
         shell: bash
     strategy:
       fail-fast: false
+      max-parallel: 5        # an account runs at most five macOS jobs at once
       matrix:
         os: [ubuntu, macos, windows]
         python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]   # pyproject declares 3.9 or later: every version from the floor
@@ -49,14 +52,25 @@ jobs:
           check test_decisions_20261120 38 "OK"
           check test_release_020 4 "OK"
           check test_secrets_20261127 13 "OK"
-      - name: The whole suite through discovery (301 tests, as the README states; the only skip is the cryptography oracle)
+          check test_base64_20261229 8 "OK"
+      - name: The whole suite through discovery (309 tests, as the README states; the only skip is the cryptography oracle)
         run: |
           set -e
           out=$(python -m unittest discover -s tests -p "test_*.py" 2>&1) || { echo "$out"; exit 1; }
           out=$(printf '%s\n' "$out" | tr -d '\r')
           echo "$out" | tail -3
-          grep -qx "Ran 301 tests in [0-9.]*s" <<<"$out" || { echo "::error::discovery did not run 301 tests"; exit 1; }
+          grep -qx "Ran 309 tests in [0-9.]*s" <<<"$out" || { echo "::error::discovery did not run 309 tests"; exit 1; }
           [ "$(echo "$out" | tail -1)" = "OK (skipped=1)" ] || { echo "::error::expected exactly one skipped test (the cryptography oracle)"; exit 1; }
+      - name: "The conformance suite of the predicate, by commit (tests/run_suite.py checks the manifest's SHA-256 and the corpus digest)"
+        run: |
+          set -e
+          git init -q "$RUNNER_TEMP/aev"
+          cd "$RUNNER_TEMP/aev"
+          git sparse-checkout set vectors
+          git fetch -q --depth 1 --filter=blob:none https://github.com/probityai/agent-evidence-vectors 8089b1e6b0206152ed2cacd9cc17bb10807a588d
+          git -c core.autocrlf=false checkout -q FETCH_HEAD
+          cd "$GITHUB_WORKSPACE"
+          python tests/run_suite.py "$RUNNER_TEMP/aev/vectors"
       - name: "The optional cryptography oracle of tests/test_units.py, skipped above, runs with cryptography installed: 27 tests, no skip"
         run: |
           set -e

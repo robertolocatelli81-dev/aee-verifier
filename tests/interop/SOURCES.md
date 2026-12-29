@@ -5,6 +5,15 @@
 | wycheproof/ | https://github.com/C2SP/wycheproof testvectors_v1/ed25519_test.json | 65ca494727a52944c204441c860b039e6786b99b | Apache-2.0 (wycheproof/LICENSE) |
 | gowebpki_jcs/ | https://github.com/gowebpki/jcs testdata/input, testdata/output | 7d24017834028a80af75c290d5b122d6346dc76b | Apache-2.0 (gowebpki_jcs/LICENSE) |
 
+Not copied, fetched by the CI at this commit and run by `tests/run_suite.py`:
+
+| Suite | Source | Commit | License |
+|---|---|---|---|
+| Adversarial Execution Evidence, `suiteRevision` 32 (288 vectors) | https://github.com/probityai/agent-evidence-vectors `vectors/` | 8089b1e6b0206152ed2cacd9cc17bb10807a588d (tag v0.41.0) | Apache-2.0 (the repository's LICENSE, read on 2026-12-29; no NOTICE file at the root or in `vectors/`) |
+
+SHA-256 of its `MANIFEST.json`: `5f828f57e4e6845a48d802ae6c9a32d3365b092aa7d23969a2daa7438ac7f368`; the manifest's
+`corpusDigest`, recomputed over the statements on every run: `bf3e5befd71640757ff1b3f0af63507364b823b5e3f9059678f72f64a46e11c1`.
+
 SHA-256 of each file:
 
 ```
