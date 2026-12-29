@@ -1,0 +1,40 @@
+{
+  "format": "omega-sources/1",
+  "sources": [
+    {
+      "id": "agent-evidence-vectors",
+      "kind": "github-release",
+      "ref": "probityai/agent-evidence-vectors",
+      "pinned": "v0.41.0",
+      "why": "the conformance suite the CI runs (tests/run_suite.py, tests/interop/SOURCES.md)"
+    },
+    {
+      "id": "aee-suite-changes",
+      "kind": "github-commit",
+      "ref": "probityai/agent-evidence-vectors@main:vectors/CHANGES.md",
+      "pinned": "a1dfc3461c3420adc83d6661264de3a39986402e",
+      "why": "a new suiteRevision is described here first"
+    },
+    {
+      "id": "aee-settled-readings",
+      "kind": "github-commit",
+      "ref": "probityai/agent-evidence-vectors@main:spec/predicates/adversarial-execution-evidence/settled-readings.md",
+      "pinned": "a1dfc3461c3420adc83d6661264de3a39986402e",
+      "why": "the base64 rule of SPEC_NOTES N67; an entry on attribution would settle N68"
+    },
+    {
+      "id": "aee-proposed-text",
+      "kind": "github-commit",
+      "ref": "astrogilda/attestation@predicate/adversarial-execution-evidence:spec/predicates/adversarial-execution-evidence.md",
+      "pinned": "121b9a9857d88b0bf3650d2ac5510294c1769281",
+      "why": "the text proposed at in-toto/attestation#570 (SPEC_NOTES N67, N68)"
+    },
+    {
+      "id": "dsse-protocol",
+      "kind": "github-commit",
+      "ref": "secure-systems-lab/dsse@master:protocol.md",
+      "pinned": "1d14ad6f941e31670a9ee42d64afd8ce1572bc37",
+      "why": "the base64 alphabets of the envelope around a statement (SPEC_NOTES N67)"
+    }
+  ]
+}
