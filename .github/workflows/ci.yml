@@ -19,11 +19,10 @@ jobs:
         shell: bash
     strategy:
       fail-fast: false
-      max-parallel: 5        # an account runs at most five macOS jobs at once
       matrix:
-        os: [ubuntu, macos, windows]
+        os: [ubuntu, windows]
         python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]   # pyproject declares 3.9 or later: every version from the floor
-    steps:
+    steps: &test-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Node 24)
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -80,3 +79,17 @@ jobs:
           echo "$out" | tail -3
           grep -qx "Ran 27 tests in [0-9.]*s" <<<"$out" || { echo "::error::did not run 27 tests"; exit 1; }
           [ "$(echo "$out" | tail -1)" = "OK" ] || { echo "::error::the cryptography oracle was still skipped"; exit 1; }
+  tests-macos:
+    # the steps of `tests`; a job of its own because an account runs at most five macOS jobs at once
+    name: tests (macos, ${{ matrix.python-version }})
+    runs-on: macos-latest
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        os: [macos]
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps: *test-steps
