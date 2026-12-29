@@ -26,6 +26,8 @@ warning, as a file with a repeated member name already was; before, its keys wer
 Not changed: a substrate row whose `attribution` is missing or out of vocabulary is still accepted with `result: fail`,
 where two vectors of the suite expect the statement to be invalid; the text admits both readings (SPEC_NOTES N68).
 
+The CI runs 3.9 and 3.14 on macOS, no longer the versions between them; Linux and Windows still run 3.9 to 3.14.
+
 New: `tests/run_suite.py`, `tests/test_base64_20261229.py`; the CI also runs every week; `SOURCES.json` and
 `.github/workflows/sources-drift.yml` report when the suite or the proposed text moves; `.github/dependabot.yml`.
 
