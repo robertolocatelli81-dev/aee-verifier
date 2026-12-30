@@ -223,7 +223,7 @@ requirement-by-requirement inventory is in `REQUIREMENTS.md`.
 ## Tests
 
 ```
-python3 -m unittest discover -s tests -p "test_*.py"     # 313 tests
+python3 -m unittest discover -s tests -p "test_*.py"     # 314 tests
 python3 tests/mutate.py --module verifier               # mutation testing (positive control)
 ```
 
@@ -275,8 +275,9 @@ python3 tests/mutate.py --module verifier               # mutation testing (posi
 * `tests/test_not_an_object_20261230.py` (3 tests): a JSON text that is not an object, bare or in an envelope, is refused
   (SPEC_NOTES N70), and every node of three valid statements replaced by seven values or removed: an `accept` always
   carries a recomputed `result` and one tier per row, never `attested` without a key. All fail on 0.2.1.
-* `tests/test_release_020.py` (4 tests): the version in the code, in `pyproject.toml`, in the README and in the
-  CHANGELOG is 0.3.0, the README and the CHANGELOG give the same release date, the install lines name this version.
+* `tests/test_release_020.py` (5 tests): the version in the code, in `pyproject.toml`, in the README and in the
+  CHANGELOG is 0.3.0, the README and the CHANGELOG give the same release date, the install lines name this version,
+  and each line a table of `tests/MUTATION.md` cites holds the text its mutation names.
 * Mutation testing (`tests/mutate.py`, re-measured 2026-10-21 on CPython 3.11.2
   after the integer bound in `jcs.format_number`; `cli.py` and `ed25519.py` re-measured 2026-11-14 after N60; the 3 sites
   added to `verifier.py` on 2026-11-15 by the negative `aeeDropCount` rule measured on 2026-11-16, all killed):

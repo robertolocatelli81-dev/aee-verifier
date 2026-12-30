@@ -53,6 +53,27 @@ class TestRelease(unittest.TestCase):
         for line in lines:
             self.assertTrue(line.endswith("aee-verifier==" + VERSION) or line.endswith("@v" + VERSION), line)
 
+    def test_mutation_table_lines_hold_the_mutated_text(self):
+        """Each line a table of tests/MUTATION.md cites holds the text its mutation names (those of cli.py had stayed
+        at 0.2.0 until 2026-12-30)."""
+        module, checked = None, 0
+        for row in read(os.path.join("tests", "MUTATION.md")).splitlines():
+            if row.startswith("### "):
+                found = re.match(r"### `(\w+)\.py`", row)
+                module = found.group(1) if found else "verifier"
+            cells = [c.strip() for c in row.split("|")]
+            token = re.match(r"[^`]*`([^`]+)`", cells[2]) if len(cells) > 3 else None
+            if not token or not re.search(r"\bL\d+", cells[1]):
+                continue
+            named = re.match(r"(\w+)\.py ", cells[1])
+            source = named.group(1) if named else module
+            lines = read(os.path.join(os.path.dirname(aee_verifier.__file__), source + ".py")).split("\n")   # the package imported
+            for number in re.findall(r"\bL(\d+)", cells[1]):
+                if (source, number) != ("timestamp", "25"):       # `_DAYS[0] = 0` names the element; the line is the list
+                    self.assertIn(token.group(1), lines[int(number) - 1], "%s.py %s" % (source, row[:60]))
+                    checked += 1
+        self.assertGreaterEqual(checked, 40)
+
 
 if __name__ == "__main__":
     unittest.main()
