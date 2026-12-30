@@ -45,7 +45,8 @@ the repository root (elsewhere Python exits 1 with "No module named aee_verifier
 Python 3.9 or later, standard library only (no third-party dependency; the
 Ed25519 verifier is RFC 8032 in plain Python).  Tested on CPython 3.9.25,
 3.10.22, 3.11.18, 3.12.16, 3.13.18 and 3.14.11 (macOS, 2026-12-29, on the author's Mac).  The CI runs 3.9 to 3.14 on
-Linux and Windows, and 3.9 and 3.14 on macOS.
+Linux and Windows, and on Intel Macs 3.9 (macOS 15) and 3.14 (macOS 26); Apple chips are tested on the author's Mac, not
+by the CI.
 
 Consumer key policy (optional) via the environment variable the harness
 documents: `AEE_SUBSTRATE_KEYS=/path/to/keys.json` holding

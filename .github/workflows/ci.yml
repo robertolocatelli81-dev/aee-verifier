@@ -81,15 +81,17 @@ jobs:
           grep -qx "Ran 27 tests in [0-9.]*s" <<<"$out" || { echo "::error::did not run 27 tests"; exit 1; }
           [ "$(echo "$out" | tail -1)" = "OK" ] || { echo "::error::the cryptography oracle was still skipped"; exit 1; }
   tests-macos:
-    # the steps of `tests` on macOS: the oldest and the newest Python; the author runs all six on a Mac before a release
-    name: tests (macos, ${{ matrix.python-version }})
-    runs-on: macos-latest
+    # the steps of `tests` on Intel Macs: the oldest and the newest Python; Apple chips are not run here: the author runs all
+    # six on a Mac before a release
+    name: tests (${{ matrix.os }}, ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
     strategy:
       fail-fast: false
       matrix:
-        os: [macos]
-        python-version: ["3.9", "3.14"]
+        include:
+          - {os: macos-15-intel, python-version: "3.9"}
+          - {os: macos-26-intel, python-version: "3.14"}
     steps: *test-steps
