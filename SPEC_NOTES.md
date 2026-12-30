@@ -443,3 +443,10 @@ nothing reads, as a `keyid`, as an entry beside a good one) pinned its keys, whi
 byte order mark already made the file unusable. **Choice:** such a file is not JSON: the policy is unusable, one warning,
 no key pinned (`tests/test_interop_20261114.py`). No verdict moves; a tier does only for a policy file that carried
 one of the three words. A number such as `1e999` is JSON and is still read (as a member nothing uses).
+
+**N70. The JSON text `null` (2026-12-30).** The in-toto Statement is a JSON object (N9), and a JSON text that is not one
+was `statement-not-object` from the first build, except `null`: the parser gives None for it, and None was also the
+answer meaning "already refused", so the walk ended with no code. Measured on fea61aa, cbb79e5, 0.2.0 and 0.2.1: the
+text `null`, and a DSSE envelope whose payload is `null`, gave `accept`, exit 0, `result` null, no tier. **Choice:**
+refused like the others, at the one place both texts are parsed. An `accept` always carries a recomputed `result`;
+`tests/test_not_an_object_20261230.py` checks it on every node of three valid statements replaced or removed.

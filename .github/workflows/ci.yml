@@ -52,13 +52,14 @@ jobs:
           check test_release_020 4 "OK"
           check test_secrets_20261127 13 "OK"
           check test_base64_20261229 8 "OK"
-      - name: The whole suite through discovery (310 tests, as the README states; the only skip is the cryptography oracle)
+          check test_not_an_object_20261230 3 "OK"
+      - name: The whole suite through discovery (313 tests, as the README states; the only skip is the cryptography oracle)
         run: |
           set -e
           out=$(python -m unittest discover -s tests -p "test_*.py" 2>&1) || { echo "$out"; exit 1; }
           out=$(printf '%s\n' "$out" | tr -d '\r')
           echo "$out" | tail -3
-          grep -qx "Ran 310 tests in [0-9.]*s" <<<"$out" || { echo "::error::discovery did not run 310 tests"; exit 1; }
+          grep -qx "Ran 313 tests in [0-9.]*s" <<<"$out" || { echo "::error::discovery did not run 313 tests"; exit 1; }
           [ "$(echo "$out" | tail -1)" = "OK (skipped=1)" ] || { echo "::error::expected exactly one skipped test (the cryptography oracle)"; exit 1; }
       - name: "The conformance suite of the predicate, by commit (tests/run_suite.py checks the manifest's SHA-256 and the corpus digest)"
         run: |

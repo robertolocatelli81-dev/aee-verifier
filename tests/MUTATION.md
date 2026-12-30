@@ -160,8 +160,13 @@ moved. Measured on 2026-12-29, CPython 3.13.18, with the operators of `tests/mut
 sites, 3 killed. Nine mutants written by hand (the alphabet dropped from the encoding, from the decoding or from the
 choice of a caller, one of the two alphabets not tried, the comparison made without the padding) were killed, the last
 one on CPython 3.9, 3.10 and 3.11, whose `b64decode` lets excess padding through; on 3.13 it survives and is equivalent.
-On this tree `tests/mutate.py` finds 616 sites in `verifier.py` and 51 in `cli.py` (974 in the six modules).
 
 | Line | Mutation | Class | Why it survives |
 |------|----------|-------|-----------------|
 | L163 | `validate=True` → `False` | equivalent | The text must equal the encoding of the decoded bytes, which holds for no text with a character `validate` refuses. |
+
+### Lines changed for the text that is not an object (0.3.0, `tests/test_not_an_object_20261230.py`) (0)
+
+Measured on 2026-12-30 with the operators of `tests/mutate.py` on the lines changed for SPEC_NOTES N70: 2 sites, 2 killed.
+That change moved the code after it up by two lines: the numbers of `verifier.py` above, from L380 on, are two too high
+for this tree, where `tests/mutate.py` finds 613 sites in `verifier.py` and 51 in `cli.py` (971 in the six modules).

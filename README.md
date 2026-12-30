@@ -7,7 +7,7 @@ v0.12.1 and the material listed under "Sources used", for the Empirical Software
 "do independent builds of one spec share mistakes?" (finos/ai-governance-framework#337,
 `docs/study/emse-2026/builders.md`).
 
-Version 0.3.0 — released on 2026-12-29; the changes since 0.2.1 are in `CHANGELOG.md`.
+Version 0.3.0 — released on 2026-12-30; the changes since 0.2.1 are in `CHANGELOG.md`.
 
 It reads one statement and decides whether it is valid: for a valid statement
 it prints the recomputed `result` and the per-row evidence tiers; for an
@@ -156,6 +156,8 @@ signature verification against the pinned keys.
 
 ## What it does not cover
 
+* Whether `subject[0].digest` is the artifact the reader holds: its form is checked and, with a `basis: substrate`
+  row, the records are bound to it; the reader compares it.
 * Consumer policy obligations: corpus / substrate anchor pins, demanded
   classes, requiring `pinned` or a non-empty `aeeObservedAttacks`, key
   validity windows, `runEntropy` reuse across statements, cross-run chain
@@ -180,7 +182,7 @@ codes (`invalid-utf8`, `duplicate-member`, `nesting-depth-exceeded`,
 
 The predicate's own suite (agent-evidence-vectors v0.41.0, `suiteRevision` 32, 288 vectors) is run by the CI, fetched
 by commit and checked against the SHA-256 of its manifest and its corpus digest (`tests/interop/SOURCES.md`). Measured
-on 2026-12-29: verdict, result and the tiers the manifest states agree on 286 vectors (0.2.1: 284). The two others,
+on 2026-12-30: verdict, result and the tiers the manifest states agree on 286 vectors (0.2.1, on 2026-12-29: 284). The two others,
 `v590d80afd6a67f0f` and `vb370622a59690b75`, are a substrate row whose `attribution` is missing or out of vocabulary: the
 suite calls the statement invalid, this verifier accepts it with `result: fail`, and the text admits both readings
 (SPEC_NOTES N68). The condition names are not compared: the suite's own manifest calls them measured, not normative.
@@ -220,7 +222,7 @@ requirement-by-requirement inventory is in `REQUIREMENTS.md`.
 ## Tests
 
 ```
-python3 -m unittest discover -s tests -p "test_*.py"     # 310 tests
+python3 -m unittest discover -s tests -p "test_*.py"     # 313 tests
 python3 tests/mutate.py --module verifier               # mutation testing (positive control)
 ```
 
@@ -269,6 +271,9 @@ python3 tests/mutate.py --module verifier               # mutation testing (posi
 * `tests/test_base64_20261229.py` (8 tests): canonical base64 (SPEC_NOTES N67), against an oracle that reads the
   characters and decodes nothing: every text of up to four characters over a set of 14, 400 random byte strings with
   every other spelling of each, and the same spellings on the records and the envelope of a statement. All fail on 0.2.1.
+* `tests/test_not_an_object_20261230.py` (3 tests): a JSON text that is not an object, bare or in an envelope, is refused
+  (SPEC_NOTES N70), and every node of three valid statements replaced by seven values or removed: an `accept` always
+  carries a recomputed `result` and one tier per row, never `attested` without a key. All fail on 0.2.1.
 * `tests/test_release_020.py` (4 tests): the version in the code, in `pyproject.toml`, in the README and in the
   CHANGELOG is 0.3.0, the README and the CHANGELOG give the same release date, the install lines name this version.
 * Mutation testing (`tests/mutate.py`, re-measured 2026-10-21 on CPython 3.11.2
@@ -279,10 +284,10 @@ python3 tests/mutate.py --module verifier               # mutation testing (posi
   verdict-equivalent: message text, short-circuit flags, key-ordering,
   constants whose change is masked by a later step).  These counts are those of cbb79e5; the fixes of
   2026-11-20 and the decisions of the same day added lines (`tests/mutate.py` then found 620 sites in `verifier.py` and
-  46 in `cli.py`, 973 in the six modules; at 0.3.0, counted on 2026-12-29: 616, 51 and 974) and only the sites on the lines they changed were run, with the same operators:
+  46 in `cli.py`, 973 in the six modules; at 0.3.0, counted on 2026-12-30: 613, 51 and 971) and only the sites on the lines they changed were run, with the same operators:
   for the fixes, `verifier.py` 27 sites, 25 killed, `cli.py` 5 sites, 4 killed; for the decisions (lines that differ
-  from 64227ea), `verifier.py` 45 sites, 44 killed, `cli.py` 15 sites, 12 killed; for N65, 3 sites, 3 killed; for the limit variables read block by block (2026-11-21), `cli.py` 7 sites, 7 killed; for the counting rule of N63 (2026-11-21), `verifier.py` 7 sites, 7 killed; for its second form (the same day), `verifier.py` 3 sites, 3 killed; for the counts in its note (0.2.0), `verifier.py` 4 sites, 4 killed; for canonical base64 (0.3.0), `verifier.py` 4 sites, 3 killed; every survivor is equivalent
-  (`tests/MUTATION.md`, last three sections). The four survivors of cbb79e5 on the key ordering are gone with the
+  from 64227ea), `verifier.py` 45 sites, 44 killed, `cli.py` 15 sites, 12 killed; for N65, 3 sites, 3 killed; for the limit variables read block by block (2026-11-21), `cli.py` 7 sites, 7 killed; for the counting rule of N63 (2026-11-21), `verifier.py` 7 sites, 7 killed; for its second form (the same day), `verifier.py` 3 sites, 3 killed; for the counts in its note (0.2.0), `verifier.py` 4 sites, 4 killed; for canonical base64 (0.3.0), `verifier.py` 4 sites, 3 killed; for the text that is not an object (0.3.0), `verifier.py` 2 sites, 2 killed; every survivor is equivalent
+  (`tests/MUTATION.md`, last four sections). The four survivors of cbb79e5 on the key ordering are gone with the
   rewritten loop.
 
 ## Review before posting

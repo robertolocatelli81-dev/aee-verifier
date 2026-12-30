@@ -3,7 +3,12 @@
 0.1.0 is the code of `main` at cbb79e5 (no tag was made of it). The sections of SPEC_NOTES named below give every
 rule with the measure behind it.
 
-## 0.3.0 — released on 2026-12-29: base64 has one spelling
+## 0.3.0 — released on 2026-12-30: `null` is not a statement, base64 has one spelling
+
+Until 0.2.1 a file holding only the JSON text `null`, or a DSSE envelope whose payload is `null`, was accepted: exit 0
+and `{"verdict":"accept","codes":[],"result":null,"tiers":[]}`, with no key and no signature needed. It is now
+`statement-not-object`, exit 1, as every other JSON text that is not an object already was (SPEC_NOTES N70). A caller
+that read the exit status or `verdict` alone should update; one that also required a `result` was not misled.
 
 Until 0.2.1 `QQ==`, `QR==`, `QQ` and `QQ=` were read as the same byte: a payload could be respelled without the
 verifier noticing. The suite of the predicate, now run by the CI (revision 32, 288 vectors), refuses two such
@@ -28,7 +33,7 @@ where two vectors of the suite expect the statement to be invalid; the text admi
 
 The CI runs 3.9 and 3.14 on macOS, no longer the versions between them; Linux and Windows still run 3.9 to 3.14.
 
-New: `tests/run_suite.py`, `tests/test_base64_20261229.py`; the CI also runs every week; `SOURCES.json` and
+New: `tests/run_suite.py`, `tests/test_base64_20261229.py`, `tests/test_not_an_object_20261230.py`; the CI also runs every week; `SOURCES.json` and
 `.github/workflows/sources-drift.yml` report when the suite or the proposed text moves; `.github/dependabot.yml`.
 
 ## 0.2.1 — released on 2026-11-27: a secret given does not come out

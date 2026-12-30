@@ -20,6 +20,7 @@ Codes are this verifier's names (the spec defines none); see README.md.
 | Line | Requirement | Check | Code |
 |------|-------------|-------|------|
 | L99–L102 | Producers MUST enforce the I-JSON safe-integer profile; integers ≥ 2^53 MUST be rejected | `strict_json` rejects such integer tokens statement-wide and in payloads (SPEC_NOTES N5) | `integer-out-of-safe-range`; payload: `referenced-record-unparseable` |
+| (in-toto Statement) | the statement is a JSON object, bare or as the envelope payload | `_parse_json` (N9, N70) | `statement-not-object` |
 | L108 | verifier MUST reject a duplicate member statement-wide | parser | `duplicate-member` |
 | L111–L113 | MUST reject any string literal not a well-formed scalar sequence; statement MUST be valid UTF-8, no overlong, no CESU-8 | strict UTF-8 decode of the raw bytes first | `invalid-utf8` |
 | L114–L117 | high-surrogate escape MUST be followed by a low one; unpaired escape malformed; MUST NOT contain raw chars < U+0020 | parser | `ill-formed-string` |

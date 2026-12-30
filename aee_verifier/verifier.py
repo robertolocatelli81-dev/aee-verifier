@@ -338,8 +338,10 @@ class Verifier:
 
     # ------------------------------------------------------------- phase 0/1
     def _parse_json(self, data: bytes, rep: Report, what: str):
+        """The JSON object in ``data``, or None once the reason has been recorded: None is also what the JSON text
+        ``null`` parses to, so whatever is not an object is refused here (SPEC_NOTES N70)."""
         try:
-            return loads_strict(data)
+            value = loads_strict(data)
         except StrictJSONError as exc:
             code = {
                 "utf8": "invalid-utf8",
@@ -351,13 +353,14 @@ class Verifier:
             }.get(exc.kind, "malformed-json")
             rep.fail(code, "%s: %s" % (what, exc))
             return None
+        if not isinstance(value, dict):
+            rep.fail("statement-not-object", "%s: the JSON text is not an object" % what)
+            return None
+        return value
 
     def _parse_statement_bytes(self, data: bytes, rep: Report):
         value = self._parse_json(data, rep, "statement")
         if value is None:
-            return None
-        if not isinstance(value, dict):
-            rep.fail("statement-not-object", "the JSON text is not an object")
             return None
         # A DSSE envelope wrapping the statement is unwrapped; its signature is
         # not verified (no envelope key policy is defined for this harness).
@@ -372,11 +375,6 @@ class Verifier:
                 return None
             rep.notes.append("input was a DSSE envelope; envelope signature not verified (no envelope key policy)")
             value = self._parse_json(inner, rep, "statement (envelope payload)")
-            if value is None:
-                return None
-            if not isinstance(value, dict):
-                rep.fail("statement-not-object", "the envelope payload is not a JSON object")
-                return None
         return value
 
     # --------------------------------------------------------------- phase 2
