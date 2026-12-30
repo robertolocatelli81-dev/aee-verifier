@@ -43,8 +43,8 @@ the repository root (elsewhere Python exits 1 with "No module named aee_verifier
 `aee-verify` launcher adds its own directory to the path and works from anywhere.
 
 Python 3.9 or later, standard library only (no third-party dependency; the
-Ed25519 verifier is RFC 8032 in plain Python).  Tested on CPython 3.9.25,
-3.10.22, 3.11.18, 3.12.16, 3.13.18 and 3.14.11 (macOS, 2026-12-29, on the author's Mac).  The CI runs 3.9 to 3.14 on
+Ed25519 verifier is RFC 8032 in plain Python).  Tested on CPython 3.9.13,
+3.10.11, 3.11.9, 3.12.10, 3.13.17 and 3.14.11 (macOS, 2026-12-30, on the author's Mac).  The CI runs 3.9 to 3.14 on
 Linux and Windows, and on Intel Macs 3.9 (macOS 15) and 3.14 (macOS 26); Apple chips are tested on the author's Mac, not
 by the CI.
 
